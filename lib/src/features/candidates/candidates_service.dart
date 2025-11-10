@@ -7,7 +7,7 @@ class CandidatesService {
 
   CandidatesService(this._apiClient);
 
-  Future<CandidateListResponse> getAllCandidates({
+  Future<List<UserWithCandidateResponse>> getAllCandidates({
     int page = 1,
     int pageSize = 10,
     String? skill,
@@ -17,21 +17,23 @@ class CandidatesService {
     String sortOrder = 'desc',
   }) async {
     final response = await _apiClient.get(
-      '/api/candidates/',
+      '/api/users/',
       queryParameters: {
         'page': page,
         'page_size': pageSize,
-        if (skill != null) 'skill': skill,
-        if (location != null) 'location': location,
-        if (minExperience != null) 'min_experience': minExperience,
-        'sort_by': sortBy,
-        'sort_order': sortOrder,
+        'role_id': 3, // candidate role
+        // other filters not in API, perhaps remove or adjust
       },
     );
-    return CandidateListResponse.fromJson(response.data);
+    final data = response.data as List<dynamic>;
+    return data
+        .map(
+          (e) => UserWithCandidateResponse.fromJson(e as Map<String, dynamic>),
+        )
+        .toList();
   }
 
-  Future<CandidateListResponse> searchCandidates({
+  Future<List<UserWithCandidateResponse>> searchCandidates({
     required String query,
     int page = 1,
     int pageSize = 20,
@@ -39,50 +41,45 @@ class CandidatesService {
     double? minExperience,
   }) async {
     final response = await _apiClient.get(
-      '/api/search/candidates',
+      '/api/search/users',
       queryParameters: {
         'q': query,
         'page': page,
         'page_size': pageSize,
-        if (location != null) 'location': location,
-        if (minExperience != null) 'min_experience': minExperience,
+        'role_id': 3, // candidate role
       },
     );
-
-    final data = response.data as Map<String, dynamic>;
-    final results = (data['results'] as List<dynamic>)
-        .map((e) => CandidateResponse.fromJson(e as Map<String, dynamic>))
+    final data = response.data as List<dynamic>;
+    return data
+        .map(
+          (e) => UserWithCandidateResponse.fromJson(e as Map<String, dynamic>),
+        )
         .toList();
-    return CandidateListResponse(
-      total: data['total'] as int,
-      page: data['page'] as int,
-      pageSize: data['page_size'] as int,
-      candidates: results,
-    );
   }
 
-  Future<CandidateResponse> getCandidate(String id) async {
-    final response = await _apiClient.get('/api/candidates/$id');
-    return CandidateResponse.fromJson(response.data);
+  Future<UserWithCandidateResponse> getCandidate(String userId) async {
+    final response = await _apiClient.get('/api/users/$userId');
+    return UserWithCandidateResponse.fromJson(response.data);
   }
 
-  Future<CandidateResponse> createCandidate(CandidateCreate candidate) async {
+  Future<UserWithCandidateResponse> createCandidate(
+    UserWithCandidateCreate candidate,
+  ) async {
     final response = await _apiClient.post(
-      '/api/candidates/',
+      '/api/candidates/user_with_candidate',
       data: candidate.toJson(),
     );
-    return CandidateResponse.fromJson(response.data);
+    return UserWithCandidateResponse.fromJson(response.data);
   }
 
   Future<CandidateResponse> updateCandidate(
-    String id,
-    Map<String, dynamic> updates,
+    String candidateId,
+    CandidateUpdate updates,
   ) async {
-    final response = await _apiClient.put('/api/candidates/$id', data: updates);
+    final response = await _apiClient.put(
+      '/api/candidates/$candidateId',
+      data: updates.toJson(),
+    );
     return CandidateResponse.fromJson(response.data);
-  }
-
-  Future<void> deleteCandidate(String id) async {
-    await _apiClient.delete('/api/candidates/$id');
   }
 }

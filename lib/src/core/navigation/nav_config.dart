@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../features/candidates/candidates_page.dart';
+import '../../features/companies/companies_page.dart';
+import '../../features/jobs/jobs_page.dart';
 import '../../features/schedule/schedule_page.dart';
 import '../../features/settings/settings_page.dart';
 import '../../features/skills/skills_page.dart';
 import '../../features/sub_admins/sub_admins_page.dart';
 import '../constants/common_constants.dart';
 
-enum NavKey { candidates, skills, subAdmins, schedule, settings }
+enum NavKey {
+  candidates,
+  skills,
+  subAdmins,
+  schedule,
+  companies,
+  jobs,
+  settings,
+}
 
 class NavItemConfig {
   final NavKey key;
@@ -52,6 +62,20 @@ final List<NavItemConfig> kAllNavItems = [
     label: 'Schedule',
     icon: Icons.schedule,
     builder: (_) => const SchedulePage(),
+    allowedRoles: null,
+  ),
+  NavItemConfig(
+    key: NavKey.companies,
+    label: 'Companies',
+    icon: Icons.house_outlined,
+    builder: (_) => const CompaniesPage(),
+    allowedRoles: null,
+  ),
+  NavItemConfig(
+    key: NavKey.jobs,
+    label: 'Jobs',
+    icon: Icons.shopping_bag,
+    builder: (_) => const JobsPage(),
     allowedRoles: null,
   ),
   NavItemConfig(

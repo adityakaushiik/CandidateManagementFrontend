@@ -24,8 +24,8 @@ class ApiClient extends ChangeNotifier {
   /// True when stored auth (if any) has been loaded from disk.
   bool get authInitialized => _authInitialized;
 
-  // String base = "http://localhost:8000";
-  // String baseAndroid = "http://10.0.2.2:8000";
+  // static String base = "http://localhost:8000";
+  // static String baseAndroid = "http://10.0.2.2:8000";
   static String base = "https://candidatemanagement-yw99.onrender.com";
   static String baseAndroid = "https://candidatemanagement-yw99.onrender.com";
 

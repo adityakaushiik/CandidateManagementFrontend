@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:candidate_management_frontend/src/core/api/api_client.dart';
+import 'package:candidate_management_frontend/src/core/widgets/page_empty_data_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
@@ -128,13 +129,18 @@ class _SubAdminsPageState extends State<SubAdminsPage> {
         else if (_isLoading && _results.isEmpty)
           const Expanded(child: Center(child: CircularProgressIndicator()))
         else if (_results.isEmpty)
-          Expanded(
-            child: Center(
-              child: Text(
-                'No results',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
+          // Expanded(
+          //   child: Center(
+          //     child: Text(
+          //       'No results',
+          //       style: Theme.of(context).textTheme.bodyMedium,
+          //     ),
+          //   ),
+          // )
+          PageEmptyDataWidget(
+            title: 'No Sub-Admins Found',
+            message: 'Try adjusting your search criteria.',
+            icon: Icons.search_off,
           )
         else
           Expanded(

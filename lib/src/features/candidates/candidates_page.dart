@@ -18,11 +18,10 @@ class CandidatesPage extends StatefulWidget {
 
 class _CandidatesPageState extends State<CandidatesPage> {
   late final CandidatesService _service;
-  List<CandidateResponse> _candidates = [];
+  List<UserWithCandidateResponse> _candidates = [];
   bool _isLoading = false;
   String? _error;
   int _currentPage = 1;
-  int _totalPages = 1;
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   Timer? _debounce;
@@ -68,8 +67,7 @@ class _CandidatesPageState extends State<CandidatesPage> {
             )
           : await _service.getAllCandidates(page: _currentPage, pageSize: 20);
       setState(() {
-        _candidates = response.candidates;
-        _totalPages = (response.total / response.pageSize).ceil();
+        _candidates = response;
         _isLoading = false;
       });
     } catch (e) {
@@ -119,7 +117,7 @@ class _CandidatesPageState extends State<CandidatesPage> {
                           color: Colors.red,
                         ),
                         const SizedBox(height: 16),
-                        Text(
+                        SelectableText(
                           'Error: $_error',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
@@ -172,49 +170,13 @@ class _CandidatesPageState extends State<CandidatesPage> {
             },
           ),
         ),
-        if (_totalPages > 1) _buildPagination(),
       ],
-    );
-  }
-
-  Widget _buildPagination() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: FCard(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              FButton(
-                onPress: _currentPage > 1
-                    ? () {
-                        setState(() => _currentPage--);
-                        _loadCandidates();
-                      }
-                    : null,
-                child: const Text('Previous'),
-              ),
-              Text('Page $_currentPage of $_totalPages'),
-              FButton(
-                onPress: _currentPage < _totalPages
-                    ? () {
-                        setState(() => _currentPage++);
-                        _loadCandidates();
-                      }
-                    : null,
-                child: const Text('Next'),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
 
 class _CandidateCard extends StatelessWidget {
-  final CandidateResponse candidate;
+  final UserWithCandidateResponse candidate;
 
   const _CandidateCard({required this.candidate});
 
@@ -247,11 +209,6 @@ class _CandidateCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
-                        if (candidate.degree != null)
-                          Text(
-                            candidate.degree!,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
                       ],
                     ),
                   ),
@@ -259,36 +216,40 @@ class _CandidateCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _InfoRow(icon: Icons.email, label: candidate.email),
-              _InfoRow(icon: Icons.phone, label: candidate.phoneNumber),
-              if (candidate.location != null)
-                _InfoRow(icon: Icons.location_on, label: candidate.location!),
-              if (candidate.totalExperience != null)
+              _InfoRow(
+                icon: Icons.phone,
+                label: candidate.phoneNumber ?? 'N/A',
+              ),
+              if (candidate.candidate?.experienceYears != null)
                 _InfoRow(
                   icon: Icons.work,
-                  label: '${candidate.totalExperience} years experience',
+                  label:
+                      '${candidate.candidate!.experienceYears} years experience',
                 ),
-              if (candidate.skills != null && candidate.skills!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: candidate.skills!
-                      .map(
-                        (skill) => Material(
-                          color: Colors.transparent,
-                          child: Chip(
-                            label: Text(
-                              skill,
-                              style: const TextStyle(fontSize: 12),
+              ...[
+                if (candidate.candidate?.skills?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: (candidate.candidate!.skills!)
+                        .map(
+                          (skill) => Material(
+                            color: Colors.transparent,
+                            child: Chip(
+                              label: Text(
+                                skill['name'] as String? ?? 'Unknown',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
                           ),
-                        ),
-                      )
-                      .toList(),
-                ),
+                        )
+                        .toList(),
+                  ),
+                ],
               ],
               const SizedBox(height: 8),
               Text(

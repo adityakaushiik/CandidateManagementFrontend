@@ -10,7 +10,6 @@ SkillResponse _$SkillResponseFromJson(Map<String, dynamic> json) =>
     SkillResponse(
       id: json['_id'] as String,
       name: json['name'] as String,
-      category: json['category'] as String?,
       description: json['description'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
@@ -19,11 +18,10 @@ SkillResponse _$SkillResponseFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SkillResponseToJson(SkillResponse instance) =>
     <String, dynamic>{
       '_id': instance.id,
-      'name': instance.name,
-      'category': instance.category,
-      'description': instance.description,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
+      'name': instance.name,
+      'description': instance.description,
     };
 
 SkillListResponse _$SkillListResponseFromJson(Map<String, dynamic> json) =>
@@ -46,13 +44,22 @@ Map<String, dynamic> _$SkillListResponseToJson(SkillListResponse instance) =>
 
 SkillCreate _$SkillCreateFromJson(Map<String, dynamic> json) => SkillCreate(
   name: json['name'] as String,
-  category: json['category'] as String?,
   description: json['description'] as String?,
 );
 
 Map<String, dynamic> _$SkillCreateToJson(SkillCreate instance) =>
     <String, dynamic>{
       'name': instance.name,
-      'category': instance.category,
+      'description': instance.description,
+    };
+
+SkillUpdate _$SkillUpdateFromJson(Map<String, dynamic> json) => SkillUpdate(
+  name: json['name'] as String?,
+  description: json['description'] as String?,
+);
+
+Map<String, dynamic> _$SkillUpdateToJson(SkillUpdate instance) =>
+    <String, dynamic>{
+      'name': instance.name,
       'description': instance.description,
     };

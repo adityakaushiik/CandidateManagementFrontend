@@ -42,20 +42,26 @@ class SkillsService {
     return SkillResponse.fromJson(response.data);
   }
 
-  Future<SkillResponse> updateSkill(
-    String id,
-    Map<String, dynamic> updates,
-  ) async {
-    final response = await _apiClient.put('/api/skills/$id', data: updates);
+  Future<SkillResponse> updateSkill(String id, SkillUpdate updates) async {
+    final response = await _apiClient.put(
+      '/api/skills/$id',
+      data: updates.toJson(),
+    );
     return SkillResponse.fromJson(response.data);
-  }
-
-  Future<void> deleteSkill(String id) async {
-    await _apiClient.delete('/api/skills/$id');
   }
 
   Future<List<String>> getAllSkillNames() async {
     final response = await _apiClient.get('/api/skills/names');
     return List<String>.from(response.data);
+  }
+
+  Future<List<SkillResponse>> bulkCreateSkills(List<SkillCreate> skills) async {
+    final response = await _apiClient.post(
+      '/api/skills/bulk',
+      data: skills.map((s) => s.toJson()).toList(),
+    );
+    return (response.data as List)
+        .map((e) => SkillResponse.fromJson(e))
+        .toList();
   }
 }

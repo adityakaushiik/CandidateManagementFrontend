@@ -476,6 +476,7 @@ class _AddCandidatePageState extends State<AddCandidatePage> {
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _totalExperienceController,
@@ -494,6 +495,9 @@ class _AddCandidatePageState extends State<AddCandidatePage> {
                         return null;
                       },
                     ),
+
+                    const SizedBox(height: 16),
+                    FDateField(label: Text('Date of Birth')),
                   ],
                 ),
               ),

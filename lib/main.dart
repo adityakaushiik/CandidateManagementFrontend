@@ -7,11 +7,13 @@ import 'src/core/api/api_client.dart';
 import 'src/core/constants/common_constants.dart';
 import 'src/core/navigation/nav_config.dart';
 import 'src/core/services/toaster_service.dart';
+import 'src/core/styles/app_styles.dart'; // Importing app_styles.dart
 import 'src/core/widgets/app_sidebar.dart';
 import 'src/core/widgets/clean_page.dart';
 import 'src/features/add_candidate/add_candidate_page.dart';
 import 'src/features/add_candidate/candidate_submitted_page.dart';
 import 'src/features/auth/login_page.dart';
+
 // Page widgets are referenced via nav_config builders; no direct imports needed here.
 
 void main() {
@@ -37,7 +39,7 @@ class MyApp extends StatelessWidget {
             title: 'Candidate Management',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+              colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
               useMaterial3: true,
             ),
             navigatorKey: ToasterService.navigatorKey,
@@ -123,7 +125,7 @@ class _HomeShellState extends State<HomeShell> {
             onPressed: _openSidebar,
           ),
           const SizedBox(width: 5),
-          Text(title, style: const TextStyle(fontSize: 25)),
+          Text(title, style: AppTextStyles.header),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:candidate_management_frontend/src/core/widgets/user_name_email_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../api/api_client.dart';
 import '../constants/common_constants.dart';
 import '../navigation/nav_config.dart';
+import '../styles/app_styles.dart';
 
 class AppSidebar extends StatelessWidget {
   final int currentIndex;
@@ -22,7 +24,6 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final apiClient = context.watch<ApiClient>();
     final user = apiClient.currentUser;
     String? first = user != null
@@ -46,10 +47,9 @@ class AppSidebar extends StatelessWidget {
     final displayEmail = (user != null ? (user['email'] as String?) : null)
         ?.trim();
     final roleId = user != null ? (user['role_id'] as num?)?.toInt() : null;
-    final isAdmin = roleId == UserRoles.admin.id;
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: theme.colorScheme.surface),
+      decoration: BoxDecoration(color: AppColors.surface),
       child: FSidebar(
         width: 300,
         header: Padding(
@@ -66,7 +66,7 @@ class AppSidebar extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'CDMS',
-                        style: theme.textTheme.titleLarge?.copyWith(
+                        style: AppTextStyles.titleLarge.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -80,42 +80,9 @@ class AppSidebar extends StatelessWidget {
         ),
         footer: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: FCard.raw(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              child: Row(
-                children: [
-                  FAvatar.raw(
-                    child: Icon(
-                      Icons.person,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          displayName.isNotEmpty == true ? displayName : 'User',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          displayEmail?.isNotEmpty == true ? displayEmail! : '',
-                          style: theme.textTheme.bodySmall,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          child: UserNameEmailCardWidget(
+            userName: displayName,
+            email: displayEmail ?? '',
           ),
         ),
         children: [

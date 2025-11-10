@@ -1,4 +1,5 @@
 import 'package:candidate_management_frontend/src/core/api/api_client.dart';
+import 'package:candidate_management_frontend/src/features/candidates/models.dart';
 import 'package:dio/dio.dart';
 
 class AddCandidateService {
@@ -33,20 +34,36 @@ class AddCandidateService {
     String? degree,
     Map<String, dynamic>? links,
   }) async {
-    final data = {
-      'first_name': firstName,
-      'last_name': lastName,
-      'date_of_birth': dateOfBirth.toIso8601String(),
-      'phone_number': phoneNumber,
-      'total_experience': totalExperience,
-      if (location != null) 'location': location,
-      if (email != null) 'email': email,
-      if (skills != null && skills.isNotEmpty) 'skills': skills,
-      if (degree != null) 'degree': degree,
-      if (links != null) 'links': links,
-    };
+    final data = UserWithCandidateCreate(
+      firstName: firstName,
+      lastName: lastName,
+      email: email ?? '',
+      phoneNumber: phoneNumber,
+      roleId: 3,
+      location: location,
+      dateOfBirth: dateOfBirth,
+      experienceYears: totalExperience.toDouble(),
+      skills: skills,
+      links: links != null
+          ? [
+              if (links['linkedin'] != null)
+                Links(url: links['linkedin'] as String, name: 'linkedin'),
+              if (links['github'] != null)
+                Links(url: links['github'] as String, name: 'github'),
+              if (links['portfolio'] != null)
+                Links(url: links['portfolio'] as String, name: 'portfolio'),
+              if (links['other'] != null && links['other'] is List)
+                for (var url in links['other'] as List)
+                  if (url != null && url is String && url.isNotEmpty)
+                    Links(url: url, name: null),
+            ]
+          : null,
+    );
 
-    final response = await _apiClient.post('/api/candidates/', data: data);
+    final response = await _apiClient.post(
+      '/api/candidates/user_with_candidate',
+      data: data.toJson(),
+    );
     return response.data;
   }
 }

@@ -189,22 +189,6 @@ class _SkillCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
-                        if (skill.category != null)
-                          Material(
-                            color: Colors.transparent,
-                            child: Chip(
-                              label: Text(
-                                skill.category!,
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
